@@ -1,0 +1,732 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Reaction Time Tester - F1 Challenge</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Manrope:wght@500;700;800&family=Space+Grotesk:wght@500;700&display=swap"
+    rel="stylesheet"
+  />
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    :root {
+      --bg-primary: #000000;
+      --bg-secondary: #1a1a1a;
+      --text-color: #ffffff;
+      --card-bg: rgba(255, 255, 255, 0.1);
+      --border-color: rgba(255, 255, 255, 0.2);
+    }
+
+    body.light-mode {
+      --bg-primary: #f5f5f5;
+      --bg-secondary: #e0e0e0;
+      --text-color: #333333;
+      --card-bg: rgba(0, 0, 0, 0.05);
+      --border-color: rgba(0, 0, 0, 0.1);
+    }
+
+    body {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+      background: linear-gradient(135deg, var(--bg-primary) 0%, var(--bg-secondary) 100%);
+      font-family: "Manrope", "Segoe UI", sans-serif;
+      color: var(--text-color);
+      transition: all 0.3s ease;
+    }
+
+    .container {
+      display: flex;
+      gap: 40px;
+      align-items: flex-start;
+      padding: 20px;
+      flex-wrap: wrap;
+      justify-content: center;
+    }
+
+    /* ===== THEME TOGGLE ===== */
+    .theme-toggle {
+      position: fixed;
+      top: 20px;
+      right: 20px;
+      z-index: 1000;
+    }
+
+    .toggle-btn {
+      background: var(--card-bg);
+      border: 2px solid var(--border-color);
+      color: var(--text-color);
+      padding: 10px 20px;
+      border-radius: 50px;
+      cursor: pointer;
+      font-size: 16px;
+      font-weight: bold;
+      transition: all 0.3s ease;
+    }
+
+    .toggle-btn:hover {
+      transform: scale(1.05);
+      background: var(--border-color);
+    }
+
+    /* ===== MAIN GAME SECTION ===== */
+    .game-section {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 30px;
+    }
+
+    .title {
+      text-align: center;
+      font-family: "Space Grotesk", "Manrope", sans-serif;
+      font-size: 32px;
+      font-weight: 700;
+      letter-spacing: -0.5px;
+      line-height: 1.3;
+      max-width: 500px;
+      text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.2);
+    }
+
+    .title span {
+      display: block;
+      font-family: "Manrope", sans-serif;
+      font-size: 17px;
+      font-weight: 500;
+      letter-spacing: 0;
+      opacity: 0.75;
+      margin-top: 12px;
+    }
+
+    /* ===== TRAFFIC LIGHT ===== */
+    .traffic-light-container {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 20px;
+    }
+
+    .traffic-light {
+      display: flex;
+      flex-direction: column;
+      gap: 15px;
+      background: #222;
+      padding: 20px;
+      border-radius: 20px;
+      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5);
+    }
+
+    .light {
+      width: 100px;
+      height: 100px;
+      border-radius: 50%;
+      background: #444;
+      border: 3px solid #333;
+      transition: all 0.2s ease;
+      box-shadow: inset 0 2px 5px rgba(0, 0, 0, 0.5);
+    }
+
+    .light.red {
+      background: #ff4444;
+      box-shadow: 0 0 30px #ff4444, inset 0 2px 5px rgba(0, 0, 0, 0.3);
+    }
+
+    .light.orange {
+      background: #ffaa00;
+      box-shadow: 0 0 30px #ffaa00, inset 0 2px 5px rgba(0, 0, 0, 0.3);
+    }
+
+    .light.green {
+      background: #00ff00;
+      box-shadow: 0 0 30px #00ff00, inset 0 2px 5px rgba(0, 0, 0, 0.3);
+    }
+
+    body.light-mode .light.green {
+      background: #22c55e;
+      box-shadow: 0 0 30px rgba(34, 197, 94, 0.7), inset 0 2px 5px rgba(0, 0, 0, 0.2);
+    }
+
+    .light.flash-red {
+      background: #ff2222 !important;
+      box-shadow: 0 0 40px #ff2222, inset 0 2px 5px rgba(0, 0, 0, 0.3) !important;
+    }
+
+    .countdown-text {
+      text-align: center;
+      font-family: "Space Grotesk", "Manrope", sans-serif;
+      font-size: 48px;
+      font-weight: 700;
+      height: 60px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 200px;
+    }
+
+    /* ===== F1 COMPARISON ===== */
+    .comparison-box {
+      text-align: center;
+      font-size: 15px;
+      font-weight: 600;
+      line-height: 1.5;
+      min-height: 24px;
+      max-width: 400px;
+      opacity: 0.95;
+    }
+
+    .comparison-box.beat {
+      color: #00ff88;
+    }
+
+    .comparison-box.close {
+      color: #ffaa00;
+    }
+
+    .comparison-box.behind {
+      color: #ff8888;
+    }
+
+    .comparison-box.foul {
+      color: #ff5555;
+    }
+
+    body.light-mode .comparison-box.beat {
+      color: #15803d;
+    }
+
+    body.light-mode .comparison-box.close {
+      color: #b45309;
+    }
+
+    body.light-mode .comparison-box.behind {
+      color: #b91c1c;
+    }
+
+    body.light-mode .comparison-box.foul {
+      color: #b91c1c;
+    }
+
+    /* ===== ACTION BUTTON ===== */
+    .action-btn {
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      color: white;
+      border: none;
+      padding: 18px 50px;
+      font-family: "Manrope", sans-serif;
+      font-size: 16px;
+      font-weight: 700;
+      border-radius: 50px;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    .action-btn:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 15px 40px rgba(0, 0, 0, 0.4);
+    }
+
+    .action-btn:active {
+      transform: translateY(0);
+    }
+
+    .action-btn:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+    }
+
+    /* ===== GREEN MODE (when light is green) ===== */
+    .action-btn.green-mode {
+      background: #00ff00;
+      color: #000000;
+      box-shadow: 0 0 30px #00ff00;
+      animation: pulse 0.5s ease-in-out infinite;
+      font-size: 24px;
+      padding: 20px 60px;
+    }
+
+    .action-btn.green-mode:hover {
+      box-shadow: 0 0 50px #00ff00;
+      transform: scale(1.05);
+    }
+
+    .action-btn.green-mode:active {
+      transform: scale(0.95);
+    }
+
+    @keyframes pulse {
+      0%, 100% {
+        box-shadow: 0 0 30px #00ff00;
+      }
+      50% {
+        box-shadow: 0 0 50px #00ff00;
+      }
+    }
+
+    body.light-mode .action-btn.green-mode {
+      background: #16a34a;
+      color: #ffffff;
+      box-shadow: 0 0 25px rgba(22, 163, 74, 0.6);
+      animation: pulse-light 0.5s ease-in-out infinite;
+    }
+
+    body.light-mode .action-btn.green-mode:hover {
+      box-shadow: 0 0 40px rgba(22, 163, 74, 0.7);
+    }
+
+    @keyframes pulse-light {
+      0%, 100% {
+        box-shadow: 0 0 25px rgba(22, 163, 74, 0.6);
+      }
+      50% {
+        box-shadow: 0 0 40px rgba(22, 163, 74, 0.8);
+      }
+    }
+
+    /* ===== LEADERBOARD ===== */
+    .leaderboard-section {
+      background: var(--card-bg);
+      border: 2px solid var(--border-color);
+      padding: 25px;
+      border-radius: 15px;
+      min-width: 300px;
+      backdrop-filter: blur(10px);
+      margin-top: 100px;
+    }
+
+    .leaderboard-title {
+      font-family: "Space Grotesk", "Manrope", sans-serif;
+      font-size: 22px;
+      font-weight: 700;
+      margin-bottom: 4px;
+      text-align: center;
+      text-transform: uppercase;
+      letter-spacing: 1.5px;
+    }
+
+    .leaderboard-subtitle {
+      text-align: center;
+      font-size: 12px;
+      font-weight: 500;
+      opacity: 0.55;
+      margin-bottom: 16px;
+      text-transform: none;
+      letter-spacing: normal;
+    }
+
+    .leaderboard-list {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .leaderboard-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 12px 15px;
+      background: var(--border-color);
+      border-radius: 8px;
+      font-size: 18px;
+      font-weight: bold;
+      animation: slideIn 0.3s ease;
+    }
+
+    .leaderboard-item.new {
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      animation: popIn 0.5s ease;
+    }
+
+    @keyframes slideIn {
+      from {
+        opacity: 0;
+        transform: translateX(-20px);
+      }
+      to {
+        opacity: 1;
+        transform: translateX(0);
+      }
+    }
+
+    @keyframes popIn {
+      0% {
+        transform: scale(0.8);
+        opacity: 0;
+      }
+      50% {
+        transform: scale(1.1);
+      }
+      100% {
+        transform: scale(1);
+        opacity: 1;
+      }
+    }
+
+    .rank {
+      font-family: "Space Grotesk", "Manrope", sans-serif;
+      font-size: 22px;
+      font-weight: 700;
+      min-width: 40px;
+      color: #ffd700;
+    }
+
+    .score-value {
+      font-family: "Space Grotesk", "Manrope", sans-serif;
+      font-size: 19px;
+      font-weight: 500;
+      margin-left: auto;
+    }
+
+    .empty-slot {
+      text-align: center;
+      color: rgba(255, 255, 255, 0.5);
+      padding: 12px;
+    }
+
+    body.light-mode .empty-slot {
+      color: rgba(0, 0, 0, 0.5);
+    }
+
+    /* ===== RESPONSIVE ===== */
+    @media (max-width: 768px) {
+      .container {
+        flex-direction: column;
+        gap: 30px;
+      }
+
+      .title {
+        font-size: 24px;
+      }
+
+      .light {
+        width: 80px;
+        height: 80px;
+      }
+
+      .countdown-text {
+        font-size: 36px;
+      }
+
+      .leaderboard-section {
+        min-width: 100%;
+        max-width: 400px;
+        margin-top: 0;
+      }
+
+      .action-btn {
+        padding: 15px 40px;
+        font-size: 16px;
+      }
+
+      .action-btn.green-mode {
+        padding: 18px 50px;
+        font-size: 20px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <!-- Theme Toggle -->
+  <div class="theme-toggle">
+    <button class="toggle-btn" id="themeToggle">🌙 Dark Mode</button>
+  </div>
+
+  <div class="container">
+    <!-- Game Section -->
+    <div class="game-section">
+      <div class="title">
+        TEST YOUR REACTION TIME!
+        <span>(Do you think you can beat an F1 driver?)</span>
+      </div>
+
+      <div class="traffic-light-container">
+        <div class="traffic-light">
+          <div class="light" id="redLight"></div>
+          <div class="light" id="orangeLight"></div>
+          <div class="light" id="greenLight"></div>
+        </div>
+        <div class="countdown-text" id="countdownText">Ready?</div>
+        <div class="comparison-box" id="comparisonBox"></div>
+      </div>
+
+      <button class="action-btn" id="actionBtn">Click to Start</button>
+    </div>
+
+    <!-- Leaderboard -->
+    <div class="leaderboard-section">
+      <div class="leaderboard-title">🏆 Leaderboard</div>
+      <div class="leaderboard-subtitle">Resets each time you open this page</div>
+      <div class="leaderboard-list" id="leaderboard"></div>
+    </div>
+  </div>
+
+  <script>
+    // ===== THEME TOGGLE =====
+    const themeToggle = document.getElementById("themeToggle");
+    const body = document.body;
+
+    // Check if dark mode was saved
+    if (localStorage.getItem("theme") === "light") {
+      body.classList.add("light-mode");
+      themeToggle.textContent = "☀️ Light Mode";
+    }
+
+    themeToggle.addEventListener("click", () => {
+      body.classList.toggle("light-mode");
+      const isLight = body.classList.contains("light-mode");
+      themeToggle.textContent = isLight ? "☀️ Light Mode" : "🌙 Dark Mode";
+      localStorage.setItem("theme", isLight ? "light" : "dark");
+    });
+
+    // ===== GAME LOGIC =====
+    const actionBtn = document.getElementById("actionBtn");
+    const countdownText = document.getElementById("countdownText");
+    const comparisonBox = document.getElementById("comparisonBox");
+    const redLight = document.getElementById("redLight");
+    const orangeLight = document.getElementById("orangeLight");
+    const greenLight = document.getElementById("greenLight");
+    const leaderboard = document.getElementById("leaderboard");
+
+    // Reaction time reference bands (ms) — used for the post-run comparison
+    const BENCHMARKS = {
+      sprinter: { label: "Olympic Sprinters", min: 100, max: 130 },
+      f1: { label: "F1 Drivers (Race Start)", min: 150, max: 200 },
+      human: { label: "Average Human", min: 250, max: 300 },
+    };
+
+    // Leaderboard is intentionally in-memory only, so it resets every time
+    // this page is opened/refreshed instead of persisting via localStorage.
+    let scores = [];
+    let gameStartTime = 0;
+    let missTimeout = null;
+
+    // The button is deliberately kept ENABLED for the whole round (never
+    // uses the `disabled` attribute mid-round). Gating on a `disabled`
+    // button let a held-down click/key fire the instant it re-enabled,
+    // which produced fake sub-100ms "reaction times". Instead we track an
+    // explicit phase and decide what a click means based on it — same
+    // trick real F1 starts use to catch jump starts.
+    // phase: 'idle' -> 'waiting' (lights running, must NOT click) -> 'go' (must click)
+    let phase = "idle";
+
+    // Anything faster than this is not humanly possible off a visual cue —
+    // it means the click/keypress was already in flight before green lit up.
+    const MIN_VALID_MS = 100;
+
+    // Clear all lights
+    function clearLights() {
+      redLight.classList.remove("red", "flash-red");
+      orangeLight.classList.remove("orange", "flash-red");
+      greenLight.classList.remove("green");
+    }
+
+    // Reset button to start mode
+    function resetButton() {
+      actionBtn.classList.remove("green-mode");
+      actionBtn.textContent = "Click to Start";
+      actionBtn.blur(); // drop focus so a held Enter/Space can't auto-fire the next click
+    }
+
+    // Change button to green mode
+    function changeToGreenMode() {
+      actionBtn.classList.add("green-mode");
+      actionBtn.textContent = "Click!";
+    }
+
+    function endRound() {
+      phase = "idle";
+      clearTimeout(missTimeout);
+      clearLights();
+      resetButton();
+      countdownText.textContent = "Ready?";
+    }
+
+    function falseStart() {
+      clearTimeout(missTimeout);
+      phase = "idle";
+      redLight.classList.add("flash-red");
+      orangeLight.classList.add("flash-red");
+      countdownText.textContent = "Jumped the start!";
+      comparisonBox.textContent = "🚩 False start — wait for green, like a real F1 start. Try again.";
+      comparisonBox.className = "comparison-box foul";
+      resetButton();
+      setTimeout(clearLights, 600);
+    }
+
+    // Start the game
+    function startGame() {
+      phase = "waiting";
+      resetButton();
+      clearLights();
+      comparisonBox.textContent = "";
+      comparisonBox.className = "comparison-box";
+
+      // 3... 2... 1... sequence
+      let countdown = 3;
+      const countdownInterval = setInterval(() => {
+        if (phase !== "waiting") {
+          // round was aborted (e.g. false start) — stop the sequence
+          clearInterval(countdownInterval);
+          return;
+        }
+
+        if (countdown > 0) {
+          countdownText.textContent = countdown;
+
+          if (countdown === 3) {
+            redLight.classList.add("red");
+          } else if (countdown === 2) {
+            redLight.classList.remove("red");
+            orangeLight.classList.add("orange");
+          } else if (countdown === 1) {
+            orangeLight.classList.remove("orange");
+          }
+
+          countdown--;
+        } else {
+          clearInterval(countdownInterval);
+          // GREEN LIGHT APPEARS - TIMER STARTS HERE
+          greenLight.classList.add("green");
+          countdownText.textContent = "GO!";
+          gameStartTime = Date.now(); // ← RECORDING STARTS WHEN GREEN
+          phase = "go";
+          changeToGreenMode();
+
+          // Set timeout if user is too slow
+          missTimeout = setTimeout(() => {
+            if (phase === "go") {
+              phase = "idle";
+              countdownText.textContent = "Missed!";
+              clearLights();
+              resetButton();
+            }
+          }, 5000);
+        }
+      }, 1000);
+    }
+
+    // Handle button click — behavior depends entirely on the current phase,
+    // so it doesn't matter when the click physically fires.
+    actionBtn.addEventListener("click", () => {
+      if (phase === "idle") {
+        startGame();
+      } else if (phase === "waiting") {
+        falseStart();
+      } else if (phase === "go") {
+        recordScore();
+      }
+    });
+
+    // Build the F1 (and other benchmark) comparison line for a given time
+    function getComparisonText(reactionTime) {
+      const f1 = BENCHMARKS.f1;
+
+      if (reactionTime <= BENCHMARKS.sprinter.max) {
+        return {
+          text: `🔥 ${reactionTime}ms — that's Olympic sprinter territory (${BENCHMARKS.sprinter.min}-${BENCHMARKS.sprinter.max}ms) and well inside F1 driver range (${f1.min}-${f1.max}ms)!`,
+          className: "beat",
+        };
+      } else if (reactionTime <= f1.max) {
+        return {
+          text: `🏎️ ${reactionTime}ms — that's F1 driver range at a race start (${f1.min}-${f1.max}ms)!`,
+          className: "beat",
+        };
+      } else if (reactionTime <= f1.max + 50) {
+        return {
+          text: `👀 ${reactionTime}ms — close! F1 drivers hit ${f1.min}-${f1.max}ms at the start. So near.`,
+          className: "close",
+        };
+      } else {
+        return {
+          text: `F1 drivers react in ${f1.min}-${f1.max}ms. You're in the average human range (${BENCHMARKS.human.min}-${BENCHMARKS.human.max}ms) — keep practicing!`,
+          className: "behind",
+        };
+      }
+    }
+
+    // Record score
+    function recordScore() {
+      const reactionTime = Date.now() - gameStartTime;
+      clearTimeout(missTimeout);
+      phase = "idle";
+      clearLights();
+      resetButton();
+
+      // A time this low isn't a real reaction — it means a click/keypress
+      // was already in flight before green appeared (e.g. a held button).
+      if (reactionTime < MIN_VALID_MS) {
+        countdownText.textContent = "Ready?";
+        comparisonBox.textContent = `⚠️ ${reactionTime}ms isn't a valid human reaction — that's faster than physically possible. Discarded, try again without pre-clicking.`;
+        comparisonBox.className = "comparison-box foul";
+        return;
+      }
+
+      countdownText.textContent = `⚡ ${reactionTime} ms!`;
+
+      // Show how this run stacks up against F1 drivers / sprinters / average humans
+      const comparison = getComparisonText(reactionTime);
+      comparisonBox.textContent = comparison.text;
+      comparisonBox.className = `comparison-box ${comparison.className}`;
+
+      // Add score to list (in-memory only — no localStorage)
+      scores.push(reactionTime);
+      // Sort and keep only top 5 best (lowest) scores
+      scores.sort((a, b) => a - b);
+      scores = scores.slice(0, 5);
+
+      // Update leaderboard
+      updateLeaderboard(reactionTime);
+
+      setTimeout(() => {
+        countdownText.textContent = "Ready?";
+      }, 1500);
+    }
+
+    // Update leaderboard display
+    function updateLeaderboard(newScore) {
+      leaderboard.innerHTML = "";
+
+      if (scores.length === 0) {
+        leaderboard.innerHTML = '<div class="empty-slot">No scores yet. Start playing!</div>';
+        return;
+      }
+
+      scores.forEach((score, index) => {
+        const item = document.createElement("div");
+        item.className = "leaderboard-item";
+
+        // Highlight new score
+        if (score === newScore && index === scores.indexOf(newScore)) {
+          item.classList.add("new");
+        }
+
+        const rank = document.createElement("div");
+        rank.className = "rank";
+        rank.textContent = `#${index + 1}`;
+
+        const value = document.createElement("div");
+        value.className = "score-value";
+        value.textContent = `${score} ms`;
+
+        item.appendChild(rank);
+        item.appendChild(value);
+        leaderboard.appendChild(item);
+      });
+    }
+
+    // Initialize leaderboard on load (always starts empty — see `scores` above)
+    updateLeaderboard(null);
+  </script>
+</body>
+</html>
